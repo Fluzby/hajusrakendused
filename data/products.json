@@ -1,0 +1,11 @@
+[
+  {"id":"p1","name":"Tark nutikell","price":149.90,"description":"Komplekteeritud pulsi- ja sammulugejaga.","image":"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=80"},
+  {"id":"p2","name":"Kvaliteetne kõrvaklapid","price":69.00,"description":"Mugavad müra summutavad kõrvaklapid.","image":"https://images.unsplash.com/photo-1519677100203-a0e668c92439?auto=format&fit=crop&w=800&q=80"},
+  {"id":"p3","name":"Laaditav veepudel","price":24.50,"description":"Säilitab joogi temperatuuriga kuni 12 tundi.","image":"https://images.unsplash.com/photo-1523381213298-26a5c37c1161?auto=format&fit=crop&w=800&q=80"},
+  {"id":"p4","name":"Tumedad päikseprillid","price":39.90,"description":"UV-kaitsega stiilsed prillid.","image":"https://images.unsplash.com/photo-1527090498-6b5fc8a68a95?auto=format&fit=crop&w=800&q=80"},
+  {"id":"p5","name":"Voodri seljakott","price":59.90,"description":"Ergonoomiline ja veekindel seljakott igapäevaseks kasutamiseks.","image":"https://images.unsplash.com/photo-1491553895911-0055eca6402d?auto=format&fit=crop&w=800&q=80"},
+  {"id":"p6","name":"Kamu pusletahvel","price":18.40,"description":"Kompaktne lauamäng sõpradega mängimiseks.","image":"https://images.unsplash.com/photo-1512070679279-c8e3f26c6c88?auto=format&fit=crop&w=800&q=80"},
+  {"id":"p7","name":"Soe sall","price":22.00,"description":"Pehme villane sall külmadeks päevadeks.","image":"https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=800&q=80"},
+  {"id":"p8","name":"Tass termomugavusega","price":16.80,"description":"Hoidke jook soojana tööl või reisil.","image":"https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80"},
+  {"id":"p9","name":"Mini kõlar","price":34.99,"description":"Bluetooth-iga kaasaskantav heliseade.","image":"https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=800&q=80"}
+]

@@ -1,0 +1,33 @@
+[
+  {
+    "id": "moh34owyljogs9",
+    "created_at": "2026-04-27T10:59:28.930Z",
+    "customer": {
+      "firstName": "sada",
+      "lastName": "asda",
+      "email": "asdas",
+      "phone": "aasd"
+    },
+    "paymentMethod": "paypal",
+    "status": "success",
+    "items": [
+      {
+        "id": "p6",
+        "name": "Kamu pusletahvel",
+        "price": 18.4,
+        "description": "Kompaktne lauamäng sõpradega mängimiseks.",
+        "image": "https://images.unsplash.com/photo-1512070679279-c8e3f26c6c88?auto=format&fit=crop&w=800&q=80",
+        "quantity": 1
+      },
+      {
+        "id": "p5",
+        "name": "Voodri seljakott",
+        "price": 59.9,
+        "description": "Ergonoomiline ja veekindel seljakott igapäevaseks kasutamiseks.",
+        "image": "https://images.unsplash.com/photo-1491553895911-0055eca6402d?auto=format&fit=crop&w=800&q=80",
+        "quantity": 1
+      }
+    ],
+    "total": 78.3
+  }
+]

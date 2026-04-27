@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hajusrakenduse One Pager</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous" />
+</head>
+<body>
+
+  <main>
+    <section id="weather">
+      <h2>Ilmateenus</h2>
+      <p>Otsi toimiva ilmaandmeedastusega linnade kaupa. Tulemus salvestatakse vahemällu, et vähendada päringute arvu.</p>
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="input-group">
+            <label for="weather-city">Linna nimi või linn, riik</label>
+            <input id="weather-city" placeholder="Tallinn, EE" />
+          </div>
+          <button id="weather-search">Otsi ilma</button>
+          <div id="weather-status" class="status" hidden></div>
+        </div>
+        <div class="card" id="weather-result" hidden>
+          <h3 id="weather-title"></h3>
+          <p id="weather-desc"></p>
+          <p><strong>Temperatuur:</strong> <span id="weather-temp"></span> °C</p>
+          <p><strong>Tuul:</strong> <span id="weather-wind"></span> m/s</p>
+          <img id="weather-icon" alt="Ilm" />
+        </div>
+      </div>
+    </section>
+
+    <section id="map">
+      <h2>Kaardirakendus</h2>
+      <p>Lisa markerid kaardile klõpsates ja halda markerite kirjelduse ja asukohti.</p>
+      <div class="grid grid-2">
+        <div>
+          <div class="map-container" id="map-container"></div>
+        </div>
+        <div>
+          <div class="card">
+            <h3>Markerite nimekiri</h3>
+            <div id="marker-list"></div>
+          </div>
+          <div class="card">
+            <p>Klõpsa kaardil kohapeal, lisa nimi ja kirjeldus, see salvestatakse markerite nimekirja.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="blog">
+      <h2>Blogi ja kommentaarid</h2>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Registreeru / Logi sisse</h3>
+          <div class="input-group">
+            <label for="user-email">E-mail</label>
+            <input id="user-email" placeholder="email@example.com" />
+          </div>
+          <div class="input-group">
+            <label for="user-password">Parool</label>
+            <input id="user-password" type="password" placeholder="Parool" />
+          </div>
+          <button id="button-register">Registreeri</button>
+          <button id="button-login" class="small-button">Logi sisse</button>
+          <button id="button-logout" class="small-button" hidden>Logi välja</button>
+          <div id="user-status" class="status" hidden></div>
+        </div>
+        <div class="card">
+          <h3>Lisa või muuda postitust</h3>
+          <div class="input-group">
+            <label for="post-title">Pealkiri</label>
+            <input id="post-title" />
+          </div>
+          <div class="input-group">
+            <label for="post-description">Kirjeldus</label>
+            <textarea id="post-description" rows="4"></textarea>
+          </div>
+          <button id="button-post-save">Salvesta postitus</button>
+          <div id="blog-form-info" class="status" hidden></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Blogipostitused</h3>
+        <div id="post-list"></div>
+      </div>
+    </section>
+
+    <section id="shop">
+      <h2>E-pood ja ostukorv</h2>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Tooted</h3>
+          <div id="product-grid" class="grid grid-3"></div>
+        </div>
+        <div class="card">
+          <h3>Ostukorv</h3>
+          <div id="cart-list"></div>
+          <div class="input-group">
+            <label for="checkout-firstname">Eesnimi</label>
+            <input id="checkout-firstname" />
+          </div>
+          <div class="input-group">
+            <label for="checkout-lastname">Perenimi</label>
+            <input id="checkout-lastname" />
+          </div>
+          <div class="input-group">
+            <label for="checkout-email">E-mail</label>
+            <input id="checkout-email" type="email" />
+          </div>
+          <div class="input-group">
+            <label for="checkout-phone">Telefon</label>
+            <input id="checkout-phone" type="tel" />
+          </div>
+          <div class="input-group">
+            <label for="payment-method">Makseviis</label>
+            <select id="payment-method">
+              <option value="stripe">Stripe (simuleeritud)</option>
+              <option value="paypal">PayPal (simuleeritud)</option>
+            </select>
+          </div>
+          <button id="checkout-pay">Maksa ja salvesta tellimus</button>
+          <div id="checkout-status" class="status" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="favorite-api">
+      <h2>Isiklik API: lemmikteema</h2>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Lisa uus teema</h3>
+          <div class="input-group">
+            <label for="favorite-title">Pealkiri</label>
+            <input id="favorite-title" />
+          </div>
+          <div class="input-group">
+            <label for="favorite-image">Pildilingi URL</label>
+            <input id="favorite-image" placeholder="https://..." />
+          </div>
+          <div class="input-group">
+            <label for="favorite-description">Kirjeldus</label>
+            <textarea id="favorite-description" rows="3"></textarea>
+          </div>
+          <div class="input-group">
+            <label for="favorite-author">Autor</label>
+            <input id="favorite-author" />
+          </div>
+          <div class="input-group">
+            <label for="favorite-year">Avaldamisaasta</label>
+            <input id="favorite-year" type="number" />
+          </div>
+          <button id="favorite-save">Salvesta teema</button>
+          <div id="favorite-status" class="status" hidden></div>
+        </div>
+        <div class="card">
+          <h3>API päringud</h3>
+          <div class="input-group">
+            <label for="favorite-search">Otsi</label>
+            <input id="favorite-search" placeholder="Otsi pealkirja või kirjeldust" />
+          </div>
+          <div class="input-group">
+            <label for="favorite-sort">Sorteeri</label>
+            <select id="favorite-sort">
+              <option value="title">Pealkirja järgi</option>
+              <option value="year">Aasta järgi</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="favorite-limit">Limit</label>
+            <input id="favorite-limit" type="number" min="1" placeholder="0 = kõik" />
+          </div>
+          <button id="favorite-refresh">Uuenda API väljundit</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Tulemused</h3>
+        <pre id="favorite-json">{}</pre>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <p>Serverist ja andmebaasita versioon, mis töötab kõigi osadega ühel lehel. Täida `.env` OpenWeatherMap võtmega.</p>
+  </footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
