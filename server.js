@@ -34,9 +34,40 @@ function getBaseUrl(req) {
   return `${req.protocol}://${req.get('host')}`;
 }
 
+async function getCatBreeds(key) {
+  const response = await fetch('https://api.thecatapi.com/v1/breeds', {
+    headers: {
+      'x-api-key': key
+    }
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.message || 'Failed to fetch cat breeds');
+  }
+  return data;
+}
+
+async function getCatImageForBreed(key, breedId) {
+  const response = await fetch(`https://api.thecatapi.com/v1/images/search?limit=1&breed_ids=${encodeURIComponent(breedId)}`, {
+    headers: {
+      'x-api-key': key
+    }
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.message || 'Failed to fetch cat image');
+  }
+  return Array.isArray(data) ? data[0] : null;
+}
+
 app.get('/api/products', async (req, res) => {
   const products = await readJson('products.json');
   res.json(products);
+});
+
+app.get('/api/movies', async (req, res) => {
+  const movies = await readJson('movies.json');
+  res.json(movies);
 });
 
 app.get('/api/markers', async (req, res) => {
@@ -363,6 +394,85 @@ app.get('/api/cats/random', async (_req, res) => {
       return res.status(502).json({ error: 'No cat data received from API' });
     }
     res.json(first);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/cats/breeds', async (_req, res) => {
+  const key = process.env.CAT_API_KEY;
+  if (!key) {
+    return res.status(500).json({ error: 'CAT_API_KEY not configured on server' });
+  }
+  try {
+    const breeds = await getCatBreeds(key);
+    res.json(breeds.map((breed) => ({
+      id: breed.id,
+      name: breed.name
+    })).sort((a, b) => a.name.localeCompare(b.name)));
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/cats/search', async (req, res) => {
+  const key = process.env.CAT_API_KEY;
+  if (!key) {
+    return res.status(500).json({ error: 'CAT_API_KEY not configured on server' });
+  }
+
+  const query = (req.query.q || '').toString().trim().toLowerCase();
+  const breedId = (req.query.breed || '').toString().trim();
+  const limit = Math.min(Number(req.query.limit) || 6, 12);
+
+  try {
+    const breeds = await getCatBreeds(key);
+    let filteredBreeds = breeds;
+
+    if (breedId) {
+      filteredBreeds = filteredBreeds.filter((breed) => breed.id === breedId);
+    }
+
+    if (query) {
+      filteredBreeds = filteredBreeds.filter((breed) => {
+        const text = [
+          breed.name,
+          breed.description,
+          breed.temperament,
+          breed.origin,
+          breed.alt_names,
+          breed.life_span
+        ].filter(Boolean).join(' ').toLowerCase();
+        return text.includes(query);
+      });
+    }
+
+    const selectedBreeds = filteredBreeds.slice(0, limit);
+    const cats = await Promise.all(selectedBreeds.map(async (breed) => {
+      const image = breed.reference_image_id
+        ? await fetch(`https://api.thecatapi.com/v1/images/${encodeURIComponent(breed.reference_image_id)}`, {
+          headers: { 'x-api-key': key }
+        }).then(async (response) => {
+          const data = await response.json();
+          return response.ok ? data : null;
+        })
+        : await getCatImageForBreed(key, breed.id);
+
+      return {
+        id: breed.id,
+        name: breed.name,
+        description: breed.description,
+        temperament: breed.temperament,
+        origin: breed.origin,
+        life_span: breed.life_span,
+        image: image?.url || ''
+      };
+    }));
+
+    res.json({
+      count: cats.length,
+      data: cats
+    });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

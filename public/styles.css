@@ -38,6 +38,16 @@ button:hover { transform: translateY(-1px); background: #1e293b; }
 .product-card h3 { margin: 0; }
 .product-card p { margin: 0.5rem 0 0; color: #475569; }
 .product-card .price { margin: 0.5rem 0 0; font-weight: 700; }
+.cat-filters { margin-bottom: 1rem; }
+.cat-card { display: grid; gap: 1rem; }
+.cat-card img { border-radius: 16px; height: 180px; object-fit: cover; width: 100%; }
+.cat-card h3 { margin: 0; }
+.cat-card p { margin: 0.5rem 0 0; color: #475569; }
+.movie-filters { margin-bottom: 1rem; }
+.movie-card { display: grid; gap: 1rem; }
+.movie-card img { border-radius: 16px; height: 180px; object-fit: cover; width: 100%; }
+.movie-card h3 { margin: 0; }
+.movie-card p { margin: 0.5rem 0 0; color: #475569; }
 @media (max-width: 900px) {
   .grid-2, .grid-3 { grid-template-columns: 1fr; }
 }

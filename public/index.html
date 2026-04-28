@@ -34,17 +34,54 @@
 
     <section id="cats">
       <h2>Cat API</h2>
-      <p>The Cat API</p>
-      <div class="grid grid-2">
-        <div class="card">
-          <button id="cat-fetch">Too uus kass</button>
-          <div id="cat-status" class="status" hidden></div>
+      <p>Otsi kasse tõu, kirjelduse või omaduste järgi.</p>
+      <div class="card">
+        <div class="grid grid-3 cat-filters">
+          <div class="input-group">
+            <label for="cat-search">Kirjeldus või märksõna</label>
+            <input id="cat-search" placeholder="nt friendly, white, playful, kitten" />
+          </div>
+          <div class="input-group">
+            <label for="cat-breed-filter">Kassi tüüp</label>
+            <select id="cat-breed-filter">
+              <option value="">Kõik tõud</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="cat-limit">Mitu tulemust</label>
+            <input id="cat-limit" type="number" min="1" max="12" value="6" />
+          </div>
         </div>
-        <div class="card" id="cat-result" hidden>
-          <h3 id="cat-name"></h3>
-          <p id="cat-breed"></p>
-          <img id="cat-image" alt="Kassi pilt" />
+        <button id="cat-fetch">Otsi kasse</button>
+        <div id="cat-status" class="status" hidden></div>
+        <div id="cat-meta"></div>
+        <div id="cat-grid" class="grid grid-3"></div>
+      </div>
+    </section>
+
+    <section id="movies">
+      <h2>Filmide API</h2>
+      <p>Kuva API-st tulevad filmid koos pildi, kirjelduse ja hinnanguga.</p>
+      <div class="card">
+        <div class="grid grid-3 movie-filters">
+          <div class="input-group">
+            <label for="movie-search">Otsi</label>
+            <input id="movie-search" placeholder="Pealkiri või lavastaja" />
+          </div>
+          <div class="input-group">
+            <label for="movie-genre">Žanr</label>
+            <select id="movie-genre">
+              <option value="">Kõik žanrid</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="movie-year">Aasta alates</label>
+            <input id="movie-year" type="number" placeholder="Nt 2020" />
+          </div>
         </div>
+        <div id="movies-status" class="status" hidden></div>
+        <div id="movies-meta"></div>
+        <div id="movies-grid" class="grid grid-3"></div>
       </div>
     </section>
 

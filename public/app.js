@@ -6,8 +6,10 @@ const defaultAdmin = { email: 'admin@site.com', password: 'admin123', name: 'Adm
 
 const state = {
   currentUser: null,
+  cats: [],
   cart: [],
   products: [],
+  movies: [],
   markers: [],
   posts: [],
   comments: [],
@@ -185,27 +187,139 @@ function renderWeather(data) {
 async function initCats() {
   const fetchButton = el('cat-fetch');
   if (!fetchButton) return;
+  await populateCatBreeds();
   fetchButton.addEventListener('click', async () => {
-    try {
-      const data = await fetchJson('/api/cats/random');
-      renderCat(data);
-      showStatus('cat-status', 'Kass laetud edukalt.', 'success');
-    } catch (error) {
-      showStatus('cat-status', error.message, 'error');
-    }
+    await loadCats();
+  });
+  await loadCats();
+}
+
+async function populateCatBreeds() {
+  const select = el('cat-breed-filter');
+  if (!select) return;
+  const breeds = await fetchJson('/api/cats/breeds');
+  select.innerHTML = `
+    <option value="">Kõik tõud</option>
+    ${breeds.map((breed) => `<option value="${breed.id}">${breed.name}</option>`).join('')}
+  `;
+}
+
+async function loadCats() {
+  const search = el('cat-search')?.value.trim() || '';
+  const breed = el('cat-breed-filter')?.value || '';
+  const limit = el('cat-limit')?.value || '6';
+  const query = new URLSearchParams({
+    ...(search ? { q: search } : {}),
+    ...(breed ? { breed } : {}),
+    ...(limit ? { limit } : {})
+  });
+
+  try {
+    const response = await fetchJson(`/api/cats/search?${query.toString()}`);
+    state.cats = response.data || [];
+    renderCats(response.count || state.cats.length);
+    showStatus('cat-status', 'Kassid laetud edukalt.', 'success');
+  } catch (error) {
+    showStatus('cat-status', error.message, 'error');
+  }
+}
+
+function renderCats(count) {
+  const meta = el('cat-meta');
+  const container = el('cat-grid');
+  meta.innerHTML = `<p><strong>Näitan:</strong> ${count} kassi</p>`;
+  if (!state.cats.length) {
+    container.innerHTML = '<p>Selliste filtritega kasse ei leitud.</p>';
+    return;
+  }
+  container.innerHTML = state.cats.map((cat) => `
+    <article class="card cat-card">
+      ${cat.image ? `<img src="${cat.image}" alt="${cat.name} kassi pilt" />` : ''}
+      <div>
+        <h3>${cat.name}</h3>
+        <p>${cat.description || 'Kirjeldus puudub.'}</p>
+        <p><strong>Temperament:</strong> ${cat.temperament || 'Puudub'}</p>
+        <p><strong>Päritolu:</strong> ${cat.origin || 'Puudub'}</p>
+        <p><strong>Eluiga:</strong> ${cat.life_span || 'Puudub'} aastat</p>
+      </div>
+    </article>
+  `).join('');
+}
+
+async function loadMovies() {
+  try {
+    const response = await fetchJson('/api/movies');
+    state.movies = response.data || [];
+    populateMovieGenres();
+    setupMovieFilters();
+    renderMovies();
+  } catch (error) {
+    showStatus('movies-status', error.message, 'error', 10000);
+  }
+}
+
+function populateMovieGenres() {
+  const genreSelect = el('movie-genre');
+  if (!genreSelect) return;
+  const genres = [...new Set(state.movies.map((movie) => movie.genre).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  genreSelect.innerHTML = `
+    <option value="">Kõik žanrid</option>
+    ${genres.map((genre) => `<option value="${genre}">${genre}</option>`).join('')}
+  `;
+}
+
+function getFilteredMovies() {
+  const search = el('movie-search')?.value.trim().toLowerCase() || '';
+  const genre = el('movie-genre')?.value || '';
+  const minYear = Number(el('movie-year')?.value || 0);
+
+  return state.movies.filter((movie) => {
+    const matchesSearch = !search
+      || movie.title.toLowerCase().includes(search)
+      || movie.director.toLowerCase().includes(search);
+    const matchesGenre = !genre || movie.genre === genre;
+    const matchesYear = !minYear || Number(movie.release_year) >= minYear;
+    return matchesSearch && matchesGenre && matchesYear;
   });
 }
 
-function renderCat(data) {
-  const resultSection = el('cat-result');
-  const breed = data.breeds?.[0];
-  el('cat-name').textContent = breed?.name || 'Juhuslik kass';
-  el('cat-breed').textContent = breed?.temperament
-    ? `Temperament: ${breed.temperament}`
-    : 'Tõu info puudub selle pildi juures.';
-  el('cat-image').src = data.url || '';
-  el('cat-image').alt = breed?.name ? `${breed.name} kassi pilt` : 'Kassi pilt';
-  resultSection.hidden = false;
+function renderMovies() {
+  const meta = el('movies-meta');
+  const container = el('movies-grid');
+  const movies = getFilteredMovies();
+  meta.innerHTML = `<p><strong>Näitan:</strong> ${movies.length} / ${state.movies.length}</p>`;
+  if (!movies.length) {
+    container.innerHTML = '<p>Filme ei leitud.</p>';
+    return;
+  }
+  container.innerHTML = movies.map((movie) => `
+    <article class="card movie-card">
+      <img src="${movie.image}" alt="${movie.title}" />
+      <div>
+        <h3>${movie.title}</h3>
+        <p>${movie.description}</p>
+        <p><strong>Lavastaja:</strong> ${movie.director}</p>
+        <p><strong>Žanr:</strong> ${movie.genre}</p>
+        <p><strong>Aasta:</strong> ${movie.release_year}</p>
+        <p><strong>Hinne:</strong> ${movie.rating}</p>
+      </div>
+    </article>
+  `).join('');
+}
+
+function setupMovieFilters() {
+  const search = el('movie-search');
+  const genre = el('movie-genre');
+  const year = el('movie-year');
+  if (!search || !genre || !year) return;
+
+  if (search.dataset.bound === 'true') return;
+
+  const rerender = () => renderMovies();
+  search.addEventListener('input', rerender);
+  genre.addEventListener('change', rerender);
+  year.addEventListener('input', rerender);
+  search.dataset.bound = 'true';
 }
 
 let map;
@@ -693,6 +807,7 @@ async function bootstrap() {
   await handleCheckoutReturn();
   await initWeather();
   await initCats();
+  await loadMovies();
   await initMap();
   await loadProducts();
   await loadPosts();
