@@ -79,11 +79,23 @@ function updateAuthUI() {
 
 async function fetchJson(url, options = {}) {
   const res = await fetch(url, options);
+  const contentType = res.headers.get('content-type') || '';
+  const rawBody = await res.text();
+  let data = {};
+  if (rawBody) {
+    try {
+      data = JSON.parse(rawBody);
+    } catch (error) {
+      if (contentType.includes('text/html') || rawBody.trim().startsWith('<!DOCTYPE')) {
+        throw new Error(`API route "${url}" returned HTML instead of JSON. Ensure server is running and restart it after backend changes.`);
+      }
+      throw new Error(`API route "${url}" did not return valid JSON.`);
+    }
+  }
   if (!res.ok) {
-    const data = await res.json().catch(() => ({}));
     throw new Error(data.error || `Request failed with status ${res.status}`);
   }
-  return res.json();
+  return data;
 }
 
 function loadCart() {
@@ -167,6 +179,32 @@ function renderWeather(data) {
     el('weather-icon').src = '';
     el('weather-icon').alt = '';
   }
+  resultSection.hidden = false;
+}
+
+async function initCats() {
+  const fetchButton = el('cat-fetch');
+  if (!fetchButton) return;
+  fetchButton.addEventListener('click', async () => {
+    try {
+      const data = await fetchJson('/api/cats/random');
+      renderCat(data);
+      showStatus('cat-status', 'Kass laetud edukalt.', 'success');
+    } catch (error) {
+      showStatus('cat-status', error.message, 'error');
+    }
+  });
+}
+
+function renderCat(data) {
+  const resultSection = el('cat-result');
+  const breed = data.breeds?.[0];
+  el('cat-name').textContent = breed?.name || 'Juhuslik kass';
+  el('cat-breed').textContent = breed?.temperament
+    ? `Temperament: ${breed.temperament}`
+    : 'Tõu info puudub selle pildi juures.';
+  el('cat-image').src = data.url || '';
+  el('cat-image').alt = breed?.name ? `${breed.name} kassi pilt` : 'Kassi pilt';
   resultSection.hidden = false;
 }
 
@@ -345,17 +383,12 @@ async function checkoutOrder() {
   const lastName = el('checkout-lastname').value.trim();
   const email = el('checkout-email').value.trim();
   const phone = el('checkout-phone').value.trim();
-  const paymentMethod = el('payment-method').value;
   if (!firstName || !lastName || !email) {
     showStatus('checkout-status', 'Täida tellija andmed.', 'warning');
     return;
   }
-
-  const total = state.cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const success = Math.random() > 0.15;
-  const status = success ? 'success' : 'failed';
   try {
-    await fetchJson('/api/orders', {
+    const data = await fetchJson('/api/checkout/stripe-session', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -363,22 +396,40 @@ async function checkoutOrder() {
         lastName,
         email,
         phone,
-        paymentMethod,
-        status,
-        items: state.cart,
-        total
+        items: state.cart
       })
     });
-    if (success) {
+    if (!data.url) {
+      throw new Error('Stripe Checkout URL puudub vastusest.');
+    }
+    window.location.href = data.url;
+  } catch (error) {
+    showStatus('checkout-status', error.message, 'error');
+  }
+}
+
+async function handleCheckoutReturn() {
+  const params = new URLSearchParams(window.location.search);
+  const checkoutState = params.get('checkout');
+  const sessionId = params.get('session_id');
+
+  if (checkoutState === 'success' && sessionId) {
+    try {
+      await fetchJson(`/api/orders/confirm?session_id=${encodeURIComponent(sessionId)}`);
       state.cart = [];
       saveCart();
       renderCart();
-      showStatus('checkout-status', 'Makse õnnestus. Ostukorv on tühjendatud.', 'success');
-    } else {
-      showStatus('checkout-status', 'Makse ebaõnnestus. Proovi uuesti.', 'error');
+      showStatus('checkout-status', 'Stripe makse õnnestus. Tellimus salvestati tasutuna.', 'success', 10000);
+    } catch (error) {
+      showStatus('checkout-status', error.message, 'error', 10000);
     }
-  } catch (error) {
-    showStatus('checkout-status', error.message, 'error');
+    window.history.replaceState({}, document.title, window.location.pathname);
+    return;
+  }
+
+  if (checkoutState === 'cancel') {
+    showStatus('checkout-status', 'Stripe makse katkestati.', 'warning', 10000);
+    window.history.replaceState({}, document.title, window.location.pathname);
   }
 }
 
@@ -639,7 +690,9 @@ async function bootstrap() {
   updateAuthUI();
   loadCart();
   renderCart();
+  await handleCheckoutReturn();
   await initWeather();
+  await initCats();
   await initMap();
   await loadProducts();
   await loadPosts();

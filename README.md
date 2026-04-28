@@ -3,6 +3,7 @@
 Üks lehekülg, mis sisaldab järgmisi funktsioone:
 
 - Ilm: OpenWeatherMap API ja lokaalne vahemälu.
+- Kassid: The Cat API kaudu juhuslik kassipildi päring.
 - Kaardirakendus: OpenStreetMap + Leaflet markerite lisamiseks ja haldamiseks.
 - Blogi: postituste ja kommentaaride CRUD, lihtne registreerimine / sisselogimine.
 - E-pood: 9 toodet, ostukorv, tellimuse salvestamine ja makse stsenaariumide käsitlemine.
@@ -20,6 +21,8 @@ npm install
 
 ```env
 OPENWEATHER_API_KEY=YOUR_OPENWEATHER_KEY
+CAT_API_KEY=YOUR_CAT_API_KEY
+STRIPE_SECRET_KEY=sk_test_...
 ```
 
 3. Käivita server:
@@ -33,5 +36,7 @@ npm start
 ## Märkused
 
 - Ilmaotsing kasutab OpenWeatherMap API-d; `OPENWEATHER_API_KEY` peab olema seadistatud.
-- Makselahendus on demoorientatsiooni jaoks simuleeritud, kuid tellimuste andmed salvestatakse `data/orders.json`.
+- Cat API sektsioon kasutab The Cat API teenust; `CAT_API_KEY` peab olema seadistatud.
+- Ostukorvi makse suunab kasutaja Stripe Checkout lehele; `STRIPE_SECRET_KEY` peab olema seadistatud.
+- Tellimuste andmed salvestatakse `data/orders.json`; pärast edukat Stripe Checkout tagasisuunamist märgitakse tellimus tasutuks.
 - Kaardi markerid, blogipostitused, kommentaarid ja muud andmed talletatakse JSON-failides kaustas `data`.

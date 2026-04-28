@@ -2,6 +2,7 @@ const express = require('express');
 const fs = require('fs/promises');
 const path = require('path');
 const fetch = global.fetch || require('node-fetch');
+const Stripe = require('stripe');
 const dotenv = require('dotenv');
 
 dotenv.config();
@@ -27,6 +28,10 @@ async function writeJson(fileName, data) {
 
 function newId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+function getBaseUrl(req) {
+  return `${req.protocol}://${req.get('host')}`;
 }
 
 app.get('/api/products', async (req, res) => {
@@ -213,6 +218,104 @@ app.post('/api/orders', async (req, res) => {
   res.json(order);
 });
 
+app.post('/api/checkout/stripe-session', async (req, res) => {
+  const secretKey = process.env.STRIPE_SECRET_KEY;
+  if (!secretKey) {
+    return res.status(500).json({ error: 'STRIPE_SECRET_KEY not configured on server' });
+  }
+
+  const { firstName, lastName, email, phone, items = [] } = req.body;
+  if (!firstName || !lastName || !email) {
+    return res.status(400).json({ error: 'Customer first name, last name and email are required' });
+  }
+  if (!Array.isArray(items) || !items.length) {
+    return res.status(400).json({ error: 'Cart is empty' });
+  }
+
+  const stripe = new Stripe(secretKey);
+  const orders = await readJson('orders.json');
+  const total = items.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0), 0);
+  const order = {
+    id: newId(),
+    created_at: new Date().toISOString(),
+    customer: {
+      firstName,
+      lastName,
+      email,
+      phone
+    },
+    paymentMethod: 'stripe',
+    status: 'pending_payment',
+    items,
+    total
+  };
+
+  try {
+    const session = await stripe.checkout.sessions.create({
+      mode: 'payment',
+      customer_email: email,
+      line_items: items.map((item) => ({
+        quantity: Number(item.quantity || 1),
+        price_data: {
+          currency: 'eur',
+          unit_amount: Math.round(Number(item.price || 0) * 100),
+          product_data: {
+            name: item.name || 'Toode',
+            description: item.description || undefined,
+            images: item.image ? [item.image] : undefined
+          }
+        }
+      })),
+      metadata: {
+        orderId: order.id
+      },
+      success_url: `${getBaseUrl(req)}/?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${getBaseUrl(req)}/?checkout=cancel&order_id=${order.id}`
+    });
+
+    order.stripeSessionId = session.id;
+    orders.push(order);
+    await writeJson('orders.json', orders);
+    res.json({ url: session.url });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/orders/confirm', async (req, res) => {
+  const secretKey = process.env.STRIPE_SECRET_KEY;
+  if (!secretKey) {
+    return res.status(500).json({ error: 'STRIPE_SECRET_KEY not configured on server' });
+  }
+  const sessionId = req.query.session_id;
+  if (!sessionId) {
+    return res.status(400).json({ error: 'session_id is required' });
+  }
+
+  const stripe = new Stripe(secretKey);
+
+  try {
+    const session = await stripe.checkout.sessions.retrieve(sessionId);
+    const orders = await readJson('orders.json');
+    const order = orders.find((item) => item.id === session.metadata?.orderId || item.stripeSessionId === sessionId);
+
+    if (!order) {
+      return res.status(404).json({ error: 'Order not found for Stripe session' });
+    }
+    if (session.payment_status !== 'paid') {
+      return res.status(409).json({ error: 'Stripe payment is not completed yet' });
+    }
+
+    order.status = 'paid';
+    order.paid_at = new Date().toISOString();
+    order.stripeSessionId = session.id;
+    await writeJson('orders.json', orders);
+    res.json({ ok: true, order });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 app.get('/api/weather', async (req, res) => {
   const city = req.query.city;
   const key = process.env.OPENWEATHER_API_KEY;
@@ -235,6 +338,31 @@ app.get('/api/weather', async (req, res) => {
     }
     weatherCache.set(cacheKey, { fetchedAt: Date.now(), data });
     res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/cats/random', async (_req, res) => {
+  const key = process.env.CAT_API_KEY;
+  if (!key) {
+    return res.status(500).json({ error: 'CAT_API_KEY not configured on server' });
+  }
+  try {
+    const response = await fetch('https://api.thecatapi.com/v1/images/search?has_breeds=1', {
+      headers: {
+        'x-api-key': key
+      }
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      return res.status(response.status).json(data);
+    }
+    const first = Array.isArray(data) ? data[0] : null;
+    if (!first) {
+      return res.status(502).json({ error: 'No cat data received from API' });
+    }
+    res.json(first);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

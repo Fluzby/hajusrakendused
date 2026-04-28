@@ -32,6 +32,22 @@
       </div>
     </section>
 
+    <section id="cats">
+      <h2>Cat API</h2>
+      <p>The Cat API</p>
+      <div class="grid grid-2">
+        <div class="card">
+          <button id="cat-fetch">Too uus kass</button>
+          <div id="cat-status" class="status" hidden></div>
+        </div>
+        <div class="card" id="cat-result" hidden>
+          <h3 id="cat-name"></h3>
+          <p id="cat-breed"></p>
+          <img id="cat-image" alt="Kassi pilt" />
+        </div>
+      </div>
+    </section>
+
     <section id="map">
       <h2>Kaardirakendus</h2>
       <p>Lisa markerid kaardile klõpsates ja halda markerite kirjelduse ja asukohti.</p>
@@ -118,11 +134,10 @@
           <div class="input-group">
             <label for="payment-method">Makseviis</label>
             <select id="payment-method">
-              <option value="stripe">Stripe (simuleeritud)</option>
-              <option value="paypal">PayPal (simuleeritud)</option>
+              <option value="stripe">Stripe Checkout</option>
             </select>
           </div>
-          <button id="checkout-pay">Maksa ja salvesta tellimus</button>
+          <button id="checkout-pay">Mine Stripe maksele</button>
           <div id="checkout-status" class="status" hidden></div>
         </div>
       </div>
@@ -183,7 +198,7 @@
     </section>
   </main>
   <footer>
-    <p>Serverist ja andmebaasita versioon, mis töötab kõigi osadega ühel lehel. Täida `.env` OpenWeatherMap võtmega.</p>
+    <p>Serverist ja andmebaasita versioon, mis töötab kõigi osadega ühel lehel. Täida `.env` OpenWeatherMap ja The Cat API võtmetega.</p>
   </footer>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
   <script src="config.js"></script>

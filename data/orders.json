@@ -29,5 +29,29 @@
       }
     ],
     "total": 78.3
+  },
+  {
+    "id": "moi8y036wqtn9z",
+    "created_at": "2026-04-28T06:30:00.690Z",
+    "customer": {
+      "firstName": "12",
+      "lastName": "12",
+      "email": "oliverpoder32@gmail.com",
+      "phone": "12"
+    },
+    "paymentMethod": "stripe",
+    "status": "pending_payment",
+    "items": [
+      {
+        "id": "p3",
+        "name": "Laaditav veepudel",
+        "price": 24.5,
+        "description": "Säilitab joogi temperatuuriga kuni 12 tundi.",
+        "image": "https://images.unsplash.com/photo-1523381213298-26a5c37c1161?auto=format&fit=crop&w=800&q=80",
+        "quantity": 1
+      }
+    ],
+    "total": 24.5,
+    "stripeSessionId": "cs_test_a1vCEhDnm5OobeTn7Fww0H7aFKTFTgSrGnMt34lfMouULyA8eECg5ltDOc"
   }
 ]
